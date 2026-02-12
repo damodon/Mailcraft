@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Template Editor</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="editor-container">
+        <!-- Header Toolbar -->
+        <header class="toolbar">
+            <div class="toolbar-left">
+                <div class="logo">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/>
+                        <path d="M22 6L12 13L2 6"/>
+                    </svg>
+                    <span>MailCraft</span>
+                </div>
+                <div class="template-name">
+                    <input type="text" value="Untitled Template" id="templateName">
+                </div>
+            </div>
+            <div class="toolbar-center">
+                <div class="history-controls">
+                    <button class="toolbar-btn" id="undoBtn" title="Undo (Ctrl+Z)" disabled>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 7v6h6"/><path d="M3 13a9 9 0 1 0 3-7.7L3 7"/>
+                        </svg>
+                    </button>
+                    <button class="toolbar-btn" id="redoBtn" title="Redo (Ctrl+Shift+Z)" disabled>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 7v6h-6"/><path d="M21 13a9 9 0 1 1-3-7.7L21 7"/>
+                        </svg>
+                    </button>
+                </div>
+                <button class="toolbar-btn theme-toggle" id="themeToggle" title="Toggle Light/Dark Mode">
+                    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+                <div class="viewport-toggle">
+                    <button class="viewport-btn active" data-viewport="desktop" title="Desktop View">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2"/>
+                            <path d="M8 21h8m-4-4v4"/>
+                        </svg>
+                    </button>
+                    <button class="viewport-btn" data-viewport="mobile" title="Mobile View">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="5" y="2" width="14" height="20" rx="2"/>
+                            <path d="M12 18h.01"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="toolbar-right">
+                <button class="toolbar-btn" id="previewBtn" title="Preview">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                        <circle cx="12" cy="12" r="3"/>
+                    </svg>
+                    <span>Preview</span>
+                </button>
+                <button class="toolbar-btn" id="exportBtn" title="Export HTML">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>Export</span>
+                </button>
+            </div>
+        </header>
+
+        <div class="editor-main">
+            <!-- Left Panel: Content Library -->
+            <aside class="panel panel-left">
+                <div class="panel-header">
+                    <h3>Content</h3>
+                </div>
+                <div class="panel-content">
+                    <div class="content-section">
+                        <h4>Content Types</h4>
+                        <div class="content-grid">
+                            <div class="content-item" draggable="true" data-type="text">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M4 7V4h16v3M9 20h6M12 4v16"/>
+                                    </svg>
+                                </div>
+                                <span>Text</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="image">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                        <circle cx="8.5" cy="8.5" r="1.5"/>
+                                        <path d="M21 15l-5-5L5 21"/>
+                                    </svg>
+                                </div>
+                                <span>Image</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="button">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="8" width="18" height="8" rx="2"/>
+                                        <path d="M8 12h8"/>
+                                    </svg>
+                                </div>
+                                <span>Button</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="social">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="18" cy="5" r="3"/>
+                                        <circle cx="6" cy="12" r="3"/>
+                                        <circle cx="18" cy="19" r="3"/>
+                                        <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
+                                    </svg>
+                                </div>
+                                <span>Social</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="divider">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M3 12h18"/>
+                                    </svg>
+                                </div>
+                                <span>Divider</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="spacer">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M12 5v14M5 12h14"/>
+                                    </svg>
+                                </div>
+                                <span>Spacer</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="content-section">
+                        <h4>Layout</h4>
+                        <div class="content-grid">
+                            <div class="content-item" draggable="true" data-type="section">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="3" width="18" height="18" rx="2"/>
+                                    </svg>
+                                </div>
+                                <span>Section</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="row-1">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="6" width="18" height="12" rx="1"/>
+                                    </svg>
+                                </div>
+                                <span>1 Column</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="row-2-equal">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="6" width="8" height="12" rx="1"/>
+                                        <rect x="13" y="6" width="8" height="12" rx="1"/>
+                                    </svg>
+                                </div>
+                                <span>2 Col 50/50</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="row-2-left">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="6" width="11" height="12" rx="1"/>
+                                        <rect x="16" y="6" width="5" height="12" rx="1"/>
+                                    </svg>
+                                </div>
+                                <span>2 Col 70/30</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="row-2-right">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="6" width="5" height="12" rx="1"/>
+                                        <rect x="10" y="6" width="11" height="12" rx="1"/>
+                                    </svg>
+                                </div>
+                                <span>2 Col 30/70</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="row-2-sidebar">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="6" width="13" height="12" rx="1"/>
+                                        <rect x="18" y="6" width="3" height="12" rx="1"/>
+                                    </svg>
+                                </div>
+                                <span>2 Col 75/25</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="row-3-equal">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="6" width="5" height="12" rx="1"/>
+                                        <rect x="9.5" y="6" width="5" height="12" rx="1"/>
+                                        <rect x="16" y="6" width="5" height="12" rx="1"/>
+                                    </svg>
+                                </div>
+                                <span>3 Col Equal</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="row-3-wide-center">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="6" width="4" height="12" rx="1"/>
+                                        <rect x="8" y="6" width="8" height="12" rx="1"/>
+                                        <rect x="17" y="6" width="4" height="12" rx="1"/>
+                                    </svg>
+                                </div>
+                                <span>3 Col Wide Mid</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="row-4-equal">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="6" width="3.5" height="12" rx="1"/>
+                                        <rect x="7.5" y="6" width="3.5" height="12" rx="1"/>
+                                        <rect x="12" y="6" width="3.5" height="12" rx="1"/>
+                                        <rect x="16.5" y="6" width="3.5" height="12" rx="1"/>
+                                    </svg>
+                                </div>
+                                <span>4 Col Equal</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="row-5-equal">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="6" width="2.5" height="12" rx="0.5"/>
+                                        <rect x="6.5" y="6" width="2.5" height="12" rx="0.5"/>
+                                        <rect x="10" y="6" width="2.5" height="12" rx="0.5"/>
+                                        <rect x="13.5" y="6" width="2.5" height="12" rx="0.5"/>
+                                        <rect x="17" y="6" width="2.5" height="12" rx="0.5"/>
+                                    </svg>
+                                </div>
+                                <span>5 Col Equal</span>
+                            </div>
+                            <div class="content-item" draggable="true" data-type="row-6-equal">
+                                <div class="content-icon">
+                                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="3" y="6" width="2" height="12" rx="0.5"/>
+                                        <rect x="6" y="6" width="2" height="12" rx="0.5"/>
+                                        <rect x="9" y="6" width="2" height="12" rx="0.5"/>
+                                        <rect x="12" y="6" width="2" height="12" rx="0.5"/>
+                                        <rect x="15" y="6" width="2" height="12" rx="0.5"/>
+                                        <rect x="18" y="6" width="2" height="12" rx="0.5"/>
+                                    </svg>
+                                </div>
+                                <span>6 Col Equal</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Canvas Area -->
+            <main class="canvas-container">
+                <div class="breadcrumb" id="breadcrumb">
+                    <span class="breadcrumb-item" data-level="template">Template</span>
+                </div>
+                <div class="canvas-wrapper">
+                    <div class="canvas" id="canvas" data-viewport="desktop">
+                        <div class="email-body" id="emailBody">
+                            <div class="empty-state" id="emptyState">
+                                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" stroke-dasharray="4 2"/>
+                                    <path d="M12 8v8M8 12h8"/>
+                                </svg>
+                                <p>Drag content here to start building</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+            <!-- Right Panel: Properties -->
+            <aside class="panel panel-right" id="propertiesPanel">
+                <div class="panel-header">
+                    <h3>Properties</h3>
+                </div>
+                <div class="panel-content" id="propertiesContent">
+                    <!-- Template settings shown when nothing selected -->
+                    <div class="properties-template" id="templateProperties">
+                        <div class="property-group">
+                            <h4>Email Settings</h4>
+                            <div class="property-row">
+                                <label>Subject Line</label>
+                                <input type="text" id="emailSubject" placeholder="Enter subject line">
+                            </div>
+                            <div class="property-row">
+                                <label>Preheader</label>
+                                <input type="text" id="emailPreheader" placeholder="Preview text">
+                            </div>
+                        </div>
+                        <div class="property-group">
+                            <h4>Template Style</h4>
+                            <div class="property-row">
+                                <label>Content Width</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="contentWidth" value="600" min="320" max="800">
+                                    <span class="unit">px</span>
+                                </div>
+                            </div>
+                            <div class="property-row">
+                                <label>Background</label>
+                                <div class="color-input">
+                                    <input type="color" id="bodyBgColor" value="#f4f4f4">
+                                    <input type="text" value="#f4f4f4" class="color-text">
+                                </div>
+                            </div>
+                            <div class="property-row">
+                                <label>Content Background</label>
+                                <div class="color-input">
+                                    <input type="color" id="contentBgColor" value="#ffffff">
+                                    <input type="text" value="#ffffff" class="color-text">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="property-group">
+                            <h4>Default Typography</h4>
+                            <div class="property-row">
+                                <label>Font Family</label>
+                                <select id="defaultFont">
+                                    <option value="Arial, sans-serif">Arial</option>
+                                    <option value="Georgia, serif">Georgia</option>
+                                    <option value="'Trebuchet MS', sans-serif">Trebuchet MS</option>
+                                    <option value="Verdana, sans-serif">Verdana</option>
+                                    <option value="'Times New Roman', serif">Times New Roman</option>
+                                </select>
+                            </div>
+                            <div class="property-row">
+                                <label>Font Size</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="defaultFontSize" value="16" min="10" max="32">
+                                    <span class="unit">px</span>
+                                </div>
+                            </div>
+                            <div class="property-row">
+                                <label>Text Color</label>
+                                <div class="color-input">
+                                    <input type="color" id="defaultTextColor" value="#333333">
+                                    <input type="text" value="#333333" class="color-text">
+                                </div>
+                            </div>
+                            <div class="property-row">
+                                <label>Link Color</label>
+                                <div class="color-input">
+                                    <input type="color" id="defaultLinkColor" value="#0066cc">
+                                    <input type="text" value="#0066cc" class="color-text">
+                                </div>
+                            </div>
+                            <div class="property-row">
+                                <label>Link Hover Color</label>
+                                <div class="color-input">
+                                    <input type="color" id="defaultLinkHoverColor" value="#0052a3">
+                                    <input type="text" value="#0052a3" class="color-text">
+                                </div>
+                            </div>
+                            <div class="property-row">
+                                <label>Link Underline</label>
+                                <select id="defaultLinkUnderline">
+                                    <option value="underline">Always</option>
+                                    <option value="none">Never</option>
+                                    <option value="hover">On Hover Only</option>
+                                </select>
+                            </div>
+                            <div class="property-row">
+                                <label>Link Style</label>
+                                <select id="defaultLinkWeight">
+                                    <option value="normal">Normal</option>
+                                    <option value="bold">Bold</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Element properties (dynamically populated) -->
+                    <div class="properties-element" id="elementProperties" style="display: none;">
+                    </div>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Text Formatting Toolbar (floating) -->
+    <div class="formatting-toolbar" id="formattingToolbar">
+        <button class="format-btn" data-command="bold" title="Bold">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+                <path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/>
+                <path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/>
+            </svg>
+        </button>
+        <button class="format-btn" data-command="italic" title="Italic">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="19" y1="4" x2="10" y2="4"/>
+                <line x1="14" y1="20" x2="5" y2="20"/>
+                <line x1="15" y1="4" x2="9" y2="20"/>
+            </svg>
+        </button>
+        <button class="format-btn" data-command="underline" title="Underline">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M6 3v7a6 6 0 0 0 6 6 6 6 0 0 0 6-6V3"/>
+                <line x1="4" y1="21" x2="20" y2="21"/>
+            </svg>
+        </button>
+        <div class="format-separator"></div>
+        <button class="format-btn" data-command="justifyLeft" title="Align Left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="15" y2="12"/>
+                <line x1="3" y1="18" x2="18" y2="18"/>
+            </svg>
+        </button>
+        <button class="format-btn" data-command="justifyCenter" title="Align Center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="6" y1="12" x2="18" y2="12"/>
+                <line x1="4" y1="18" x2="20" y2="18"/>
+            </svg>
+        </button>
+        <button class="format-btn" data-command="justifyRight" title="Align Right">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="9" y1="12" x2="21" y2="12"/>
+                <line x1="6" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+        <div class="format-separator"></div>
+        <button class="format-btn" data-command="createLink" title="Insert Link">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+        </button>
+        <button class="format-btn" data-action="mergefield" title="Insert Merge Field">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                <circle cx="12" cy="12" r="3"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Merge Field Picker Modal -->
+    <div class="modal" id="mergeFieldModal">
+        <div class="modal-content modal-sm">
+            <div class="modal-header">
+                <h3>Insert Merge Field</h3>
+                <button class="modal-close" id="closeMergeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="merge-field-list">
+                    <button class="merge-field-item" data-field="{{first_name}}">
+                        <span class="field-name">First Name</span>
+                        <code>{{first_name}}</code>
+                    </button>
+                    <button class="merge-field-item" data-field="{{last_name}}">
+                        <span class="field-name">Last Name</span>
+                        <code>{{last_name}}</code>
+                    </button>
+                    <button class="merge-field-item" data-field="{{email}}">
+                        <span class="field-name">Email</span>
+                        <code>{{email}}</code>
+                    </button>
+                    <button class="merge-field-item" data-field="{{company}}">
+                        <span class="field-name">Company</span>
+                        <code>{{company}}</code>
+                    </button>
+                    <button class="merge-field-item" data-field="{{unsubscribe_url}}">
+                        <span class="field-name">Unsubscribe Link</span>
+                        <code>{{unsubscribe_url}}</code>
+                    </button>
+                    <button class="merge-field-item" data-field="{{webview_url}}">
+                        <span class="field-name">View in Browser</span>
+                        <code>{{webview_url}}</code>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview Modal -->
+    <div class="modal" id="previewModal">
+        <div class="modal-content modal-lg">
+            <div class="modal-header">
+                <h3>Email Preview</h3>
+                <div class="preview-controls">
+                    <button class="preview-viewport-btn active" data-preview="desktop">Desktop</button>
+                    <button class="preview-viewport-btn" data-preview="mobile">Mobile</button>
+                </div>
+                <button class="modal-close" id="closePreviewModal">&times;</button>
+            </div>
+            <div class="modal-body preview-body">
+                <div class="preview-frame" id="previewFrame" data-viewport="desktop">
+                    <iframe id="previewIframe"></iframe>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="contextMenu">
+        <button class="context-menu-item" data-action="duplicate">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="9" y="9" width="13" height="13" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            Duplicate
+        </button>
+        <button class="context-menu-item" data-action="moveUp">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 19V5M5 12l7-7 7 7"/>
+            </svg>
+            Move Up
+        </button>
+        <button class="context-menu-item" data-action="moveDown">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 5v14M19 12l-7 7-7-7"/>
+            </svg>
+            Move Down
+        </button>
+        <div class="context-menu-separator"></div>
+        <button class="context-menu-item danger" data-action="delete">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+            Delete
+        </button>
+    </div>
+
+    <script src="editor.js"></script>
+</body>
+</html>
